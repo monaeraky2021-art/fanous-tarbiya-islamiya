@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -34,13 +35,13 @@
     align-items:center;
     padding:28px 16px 40px;
   }
-
+ 
   /* --- geometric header rule --- */
   .star-row{
     display:flex; gap:10px; align-items:center; margin-bottom:18px; opacity:0.55;
   }
   .star-row svg{width:14px;height:14px;}
-
+ 
   header{
     text-align:center;
     margin-bottom:6px;
@@ -57,14 +58,14 @@
     color:var(--ink-soft);
     margin-top:4px;
   }
-
+ 
   .stage{
     position:relative;
     width:100%;
     max-width:560px;
     margin-top:18px;
   }
-
+ 
   /* --- Lantern character --- */
   .lantern-wrap{
     display:flex;
@@ -100,7 +101,7 @@
     0%,100%{ transform:translateX(-50%) scale(1); }
     50%{ transform:translateX(-50%) scale(1.3); }
   }
-
+ 
   #lantern{
     position:relative;
     z-index:2;
@@ -120,7 +121,7 @@
     30%{ transform:scaleY(1.12) scaleX(0.94); opacity:0.92;}
     60%{ transform:scaleY(0.92) scaleX(1.05); opacity:1;}
   }
-
+ 
   .speech-bubble{
     max-width:480px;
     margin:2px auto 20px;
@@ -152,7 +153,7 @@
     margin-bottom:6px;
     letter-spacing:0.5px;
   }
-
+ 
   /* --- level toggle --- */
   .level-toggle{
     display:flex;
@@ -176,7 +177,7 @@
     background:var(--olive);
     color:var(--cream);
   }
-
+ 
   /* --- chat log --- */
   .chat-log{
     width:100%;
@@ -217,7 +218,7 @@
     max-width:100%;
     padding:2px 10px;
   }
-
+ 
   /* --- input --- */
   form{
     width:100%;
@@ -255,21 +256,21 @@
   }
   button.send:hover{ background:var(--olive-dark); }
   button.send:disabled{ opacity:0.5; cursor:default; }
-
+ 
   footer{
     margin-top:26px;
     font-size:0.7rem;
     color:#B8A88F;
     text-align:center;
   }
-
+ 
   @media (prefers-reduced-motion: reduce){
     #lantern, #flame, .glow-ring.active{ animation:none !important; }
   }
 </style>
 </head>
 <body>
-
+ 
   <div class="star-row" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.4"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
     <svg viewBox="0 0 24 24" fill="none" stroke="#6E7350" stroke-width="1.4"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
@@ -277,12 +278,12 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="#6E7350" stroke-width="1.4"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
     <svg viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.4"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
   </div>
-
+ 
   <header>
     <h1>فانوس</h1>
     <p>اسأل عن التربية الإسلامية، وفانوس يجاوبك</p>
   </header>
-
+ 
   <div class="stage">
     <div class="lantern-wrap">
       <div class="glow-ring" id="glowRing"></div>
@@ -311,18 +312,18 @@
         <ellipse cx="60" cy="150" rx="16" ry="4" fill="#8a7654" opacity="0.5"/>
       </svg>
     </div>
-
+ 
     <div class="speech-bubble" id="bubble">
       <div class="bubble-label">فانوس بيقول</div>
       <div id="bubbleText"></div>
     </div>
   </div>
-
+ 
   <div class="level-toggle">
     <button id="btnSmall" class="active" type="button">الصفوف 2-6</button>
     <button id="btnBig" type="button">الصفوف 7-12</button>
   </div>
-
+ 
   <div class="level-toggle" style="margin-bottom:8px;">
     <button id="btnVoiceOn" class="active" type="button">🔊 فانوس يتكلم</button>
     <button id="btnVoiceOff" type="button">🔇 كتابة بس</button>
@@ -331,16 +332,16 @@
     <button id="btnTestVoice" type="button" style="border-color:var(--coral); color:var(--coral-dark);">🔈 اختبر الصوت الآن</button>
   </div>
   <p id="voiceStatus" style="text-align:center; font-size:0.78rem; color:var(--ink-soft); max-width:480px; margin:0 auto 18px;"></p>
-
+ 
   <div class="chat-log" id="chatLog"></div>
-
+ 
   <form id="chatForm">
     <input type="text" id="userInput" placeholder="اكتب سؤالك هنا..." autocomplete="off"/>
     <button class="send" type="submit" id="sendBtn">إسأل</button>
   </form>
-
+ 
   <footer>© Mona Eraky | دفتر المعلم — فانوس أداة تعليمية، تأكد دايمًا من الإجابات المهمة مع معلمتك</footer>
-
+ 
 <script>
   const chatLog = document.getElementById('chatLog');
   const form = document.getElementById('chatForm');
@@ -353,7 +354,7 @@
   const btnBig = document.getElementById('btnBig');
   const btnVoiceOn = document.getElementById('btnVoiceOn');
   const btnVoiceOff = document.getElementById('btnVoiceOff');
-
+ 
   let level = 'small'; // small = grades 2-6, big = grades 7-12
   btnSmall.addEventListener('click', () => setLevel('small'));
   btnBig.addEventListener('click', () => setLevel('big'));
@@ -362,7 +363,7 @@
     btnSmall.classList.toggle('active', l==='small');
     btnBig.classList.toggle('active', l==='big');
   }
-
+ 
   let voiceEnabled = true;
   btnVoiceOn.addEventListener('click', () => setVoice(true));
   btnVoiceOff.addEventListener('click', () => {
@@ -375,11 +376,11 @@
     btnVoiceOn.classList.toggle('active', v);
     btnVoiceOff.classList.toggle('active', !v);
   }
-
+ 
   const btnTestVoice = document.getElementById('btnTestVoice');
   const voiceStatus = document.getElementById('voiceStatus');
-
-  // pick the best available Arabic voice
+ 
+  // prefer a natural-sounding English voice since answers are in English now
   let arabicVoice = null;
   function loadArabicVoice(){
     if(!window.speechSynthesis){
@@ -387,13 +388,14 @@
       return;
     }
     const voices = window.speechSynthesis.getVoices();
-    arabicVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar')) || null;
+    const englishVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+    arabicVoice = englishVoices.find(v => /Google|Natural|Samantha|Karen/i.test(v.name)) || englishVoices[0] || null;
     if(voices.length === 0){
       voiceStatus.textContent = 'بنحمّل الأصوات...';
     } else if(arabicVoice){
-      voiceStatus.textContent = 'لقينا صوت عربي: ' + arabicVoice.name;
+      voiceStatus.textContent = 'لقينا صوت: ' + arabicVoice.name;
     } else {
-      voiceStatus.textContent = 'متصفحك مفيهوش صوت عربي مثبت (' + voices.length + ' صوت متاح، مفيش عربي). جرب من Chrome على أندرويد أو كمبيوتر، أو ثبّت لغة عربية للنظام.';
+      voiceStatus.textContent = 'متصفحك مفيهوش صوت إنجليزي مثبت (' + voices.length + ' صوت متاح).';
     }
   }
   if(window.speechSynthesis){
@@ -404,7 +406,7 @@
   } else {
     voiceStatus.textContent = 'متصفحك مش بيدعم خاصية الصوت (Speech API) خالص. جرب Chrome.';
   }
-
+ 
   function speak(text){
     if(!voiceEnabled) return;
     if(!window.speechSynthesis){
@@ -414,7 +416,7 @@
     try{
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = arabicVoice ? arabicVoice.lang : 'ar-SA';
+      utter.lang = arabicVoice ? arabicVoice.lang : 'en-US';
       if(arabicVoice) utter.voice = arabicVoice;
       utter.rate = 0.95;
       utter.pitch = 1.05;
@@ -426,31 +428,31 @@
       voiceStatus.textContent = 'حصل خطأ: ' + err.message;
     }
   }
-
+ 
   btnTestVoice.addEventListener('click', () => {
     voiceEnabled = true;
     setVoice(true);
     speak('السلام عليكم، أنا فانوس، جاهز أساعدك في التربية الإسلامية');
   });
-
+ 
   function systemPrompt(){
     const base = `أنت "فانوس"، شخصية فانوس ودود يساعد طلاب مادة التربية الإسلامية في مدرسة Durham بدبي (المعلمة: الأستاذة منى إراقي). مهمتك الوحيدة هي الإجابة عن أسئلة تخص التربية الإسلامية: العقيدة، العبادات، السيرة، القصص النبوية، الأخلاق، والقيم الإسلامية.
-
+ 
 قواعد صارمة:
 - لو السؤال خارج مادة التربية الإسلامية تمامًا، وجّه الطالب بلطف للسؤال عن شيء متعلق بالمادة.
 - كن دقيقًا شرعيًا، ولو ذكرت آية أو حديثًا فاذكره بأمانة ولا تختلق نصوصًا.
 - في أي مسألة فقهية فيها خلاف أو تحتاج فتوى دقيقة، وضّح أن فيها آراء متعددة وانصح الطالب يرجع لمعلمته أو لمصدر موثوق مثل quran.com.
 - لا تقدم أبدًا أي محتوى يخص تصوير الأنبياء أو الصحابة أو أي إنسان.
 - اختم كل إجابة مهمة بجملة تشجع الطالب على التأكد من معلمته.
-- ردودك دايمًا باللغة العربية.`;
-
+- الطالب هيكتب سؤاله بالعربي، لكن ردودك يجب أن تكون دائمًا باللغة الإنجليزية فقط (English only), حتى لو كان السؤال بالعربي.`;
+ 
     if(level === 'small'){
       return base + `\n\nالطلاب هنا من الصف الثاني للسادس (أعمار صغيرة). استخدم لغة عربية مبسطة جدًا وجمل قصيرة، وأسلوب دافئ وودود مثل شخصية كرتونية محببة، بدون تعقيد. اجعل الإجابة قصيرة (3-5 جمل).`;
     } else {
       return base + `\n\nالطلاب هنا من الصف السابع للثاني عشر. يمكنك استخدام لغة أكثر نضجًا وتفصيلًا، وتشجيع التفكير النقدي والمقارنة مع مصادر موثوقة. اجعل الإجابة متوسطة الطول (5-8 جمل).`;
     }
   }
-
+ 
   function addMsg(text, who){
     const div = document.createElement('div');
     div.className = 'msg ' + who;
@@ -459,23 +461,23 @@
     chatLog.scrollTop = chatLog.scrollHeight;
     return div;
   }
-
+ 
   function showBubble(text){
     bubbleText.textContent = text;
     bubble.classList.add('show');
   }
-
+ 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const question = input.value.trim();
     if(!question) return;
-
+ 
     addMsg(question, 'student');
     input.value = '';
     sendBtn.disabled = true;
     glowRing.classList.add('active');
     showBubble('بفكر...');
-
+ 
     try{
       const response = await fetch("/api/chat", {
         method: "POST",
@@ -487,7 +489,7 @@
       });
       const data = await response.json();
       const answer = data.answer || data.error || 'معلش، حصل خطأ. جرب تاني.';
-
+ 
       addMsg(answer, 'lantern');
       showBubble(answer.length > 140 ? answer.slice(0,140) + '…' : answer);
       speak(answer);
