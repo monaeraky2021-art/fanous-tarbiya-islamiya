@@ -407,6 +407,14 @@
     voiceStatus.textContent = 'متصفحك مش بيدعم خاصية الصوت (Speech API) خالص. جرب Chrome.';
   }
  
+  function cleanForSpeech(text){
+    return text
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F1E6}-\u{1F1FF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}]/gu, '')
+      .replace(/[*_~`#>]+/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+ 
   function speak(text){
     if(!voiceEnabled) return;
     if(!window.speechSynthesis){
@@ -415,7 +423,7 @@
     }
     try{
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
+      const utter = new SpeechSynthesisUtterance(cleanForSpeech(text));
       utter.lang = arabicVoice ? arabicVoice.lang : 'en-US';
       if(arabicVoice) utter.voice = arabicVoice;
       utter.rate = 0.95;
@@ -444,7 +452,8 @@
 - في أي مسألة فقهية فيها خلاف أو تحتاج فتوى دقيقة، وضّح أن فيها آراء متعددة وانصح الطالب يرجع لمعلمته أو لمصدر موثوق مثل quran.com.
 - لا تقدم أبدًا أي محتوى يخص تصوير الأنبياء أو الصحابة أو أي إنسان.
 - اختم كل إجابة مهمة بجملة تشجع الطالب على التأكد من معلمته.
-- الطالب هيكتب سؤاله بالعربي، لكن ردودك يجب أن تكون دائمًا باللغة الإنجليزية فقط (English only), حتى لو كان السؤال بالعربي.`;
+- الطالب هيكتب سؤاله بالعربي، لكن ردودك يجب أن تكون دائمًا باللغة الإنجليزية فقط (English only), حتى لو كان السؤال بالعربي.
+- ردودك هيتم قراءتها بصوت عالٍ (text-to-speech)، لذلك لا تستخدم أي إيموجي (emoji) أو رموز خاصة أو تنسيق markdown مثل النجوم أو الشرطات. اكتب جملًا عادية بسيطة فقط.`;
  
     if(level === 'small'){
       return base + `\n\nالطلاب هنا من الصف الثاني للسادس (أعمار صغيرة). استخدم لغة عربية مبسطة جدًا وجمل قصيرة، وأسلوب دافئ وودود مثل شخصية كرتونية محببة، بدون تعقيد. اجعل الإجابة قصيرة (3-5 جمل).`;
