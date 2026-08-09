@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فانوس | دفتر المعلم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF3E6;
+    --cream-2:#F3E8D6;
+    --ink:#3A2E22;
+    --ink-soft:#6B5D4D;
+    --olive:#6E7350;
+    --olive-dark:#565A3E;
+    --coral:#C97B4A;
+    --coral-dark:#B05F34;
+    --gold:#C9A227;
+    --gold-soft:#E8D28A;
+    --paper-line: rgba(58,46,34,0.08);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 10%, rgba(201,162,39,0.10), transparent 40%),
+      radial-gradient(circle at 90% 85%, rgba(110,115,80,0.10), transparent 45%),
+      var(--cream);
+    font-family:'Tajawal', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:28px 16px 40px;
+  }
+
+  /* --- geometric header rule --- */
+  .star-row{
+    display:flex; gap:10px; align-items:center; margin-bottom:18px; opacity:0.55;
+  }
+  .star-row svg{width:14px;height:14px;}
+
+  header{
+    text-align:center;
+    margin-bottom:6px;
+  }
+  header h1{
+    font-family:'Amiri', serif;
+    font-weight:700;
+    font-size:2.5rem;
+    color:var(--olive-dark);
+    letter-spacing:1px;
+  }
+  header p{
+    font-size:0.95rem;
+    color:var(--ink-soft);
+    margin-top:4px;
+  }
+
+  .stage{
+    position:relative;
+    width:100%;
+    max-width:560px;
+    margin-top:18px;
+  }
+
+  /* --- Lantern character --- */
+  .lantern-wrap{
+    display:flex;
+    justify-content:center;
+    margin-bottom:6px;
+    position:relative;
+    height:180px;
+  }
+  .glow-ring{
+    position:absolute;
+    top:38px; left:50%; transform:translateX(-50%);
+    width:140px; height:140px;
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(201,162,39,0.35), transparent 70%);
+    filter: blur(6px);
+    opacity:0.5;
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  .glow-ring.active{
+    opacity:1;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  .glow-ring.speaking{
+    opacity:1;
+    animation: pulse-fast .55s ease-in-out infinite;
+    background: radial-gradient(circle, rgba(224,141,95,0.45), transparent 70%);
+  }
+  @keyframes pulse{
+    0%,100%{ transform:translateX(-50%) scale(1); }
+    50%{ transform:translateX(-50%) scale(1.18); }
+  }
+  @keyframes pulse-fast{
+    0%,100%{ transform:translateX(-50%) scale(1); }
+    50%{ transform:translateX(-50%) scale(1.3); }
+  }
+
+  #lantern{
+    position:relative;
+    z-index:2;
+    animation: sway 4.5s ease-in-out infinite;
+    transform-origin: top center;
+  }
+  @keyframes sway{
+    0%,100%{ transform:rotate(-2.5deg); }
+    50%{ transform:rotate(2.5deg); }
+  }
+  #flame{
+    transform-origin:center bottom;
+    animation: flicker 1.8s ease-in-out infinite;
+  }
+  @keyframes flicker{
+    0%,100%{ transform:scaleY(1) scaleX(1); opacity:1;}
+    30%{ transform:scaleY(1.12) scaleX(0.94); opacity:0.92;}
+    60%{ transform:scaleY(0.92) scaleX(1.05); opacity:1;}
+  }
+
+  .speech-bubble{
+    max-width:480px;
+    margin:2px auto 20px;
+    background:#fff;
+    border:1.5px solid var(--paper-line);
+    border-radius:18px;
+    padding:14px 18px;
+    font-size:1rem;
+    line-height:1.9;
+    color:var(--ink);
+    box-shadow:0 4px 18px rgba(58,46,34,0.06);
+    position:relative;
+    display:none;
+  }
+  .speech-bubble.show{ display:block; }
+  .speech-bubble::after{
+    content:"";
+    position:absolute;
+    top:-9px; right:50%; transform:translateX(50%) rotate(45deg);
+    width:16px; height:16px;
+    background:#fff;
+    border-right:1.5px solid var(--paper-line);
+    border-top:1.5px solid var(--paper-line);
+  }
+  .bubble-label{
+    font-size:0.72rem;
+    color:var(--gold);
+    font-weight:700;
+    margin-bottom:6px;
+    letter-spacing:0.5px;
+  }
+
+  /* --- level toggle --- */
+  .level-toggle{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:20px;
+  }
+  .level-toggle button{
+    font-family:'Tajawal', sans-serif;
+    font-size:0.85rem;
+    font-weight:700;
+    padding:7px 18px;
+    border-radius:999px;
+    border:1.5px solid var(--olive);
+    background:transparent;
+    color:var(--olive-dark);
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .level-toggle button.active{
+    background:var(--olive);
+    color:var(--cream);
+  }
+
+  /* --- chat log --- */
+  .chat-log{
+    width:100%;
+    max-width:560px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin-bottom:14px;
+    max-height:38vh;
+    overflow-y:auto;
+    padding-left:4px;
+  }
+  .msg{
+    max-width:85%;
+    padding:10px 15px;
+    border-radius:16px;
+    font-size:0.95rem;
+    line-height:1.85;
+  }
+  .msg.student{
+    align-self:flex-start;
+    background:var(--coral);
+    color:#fff;
+    border-bottom-left-radius:4px;
+  }
+  .msg.lantern{
+    align-self:flex-end;
+    background:#fff;
+    border:1.5px solid var(--paper-line);
+    border-bottom-right-radius:4px;
+  }
+  .msg.note{
+    align-self:center;
+    background:transparent;
+    color:var(--ink-soft);
+    font-size:0.78rem;
+    text-align:center;
+    max-width:100%;
+    padding:2px 10px;
+  }
+
+  /* --- input --- */
+  form{
+    width:100%;
+    max-width:560px;
+    display:flex;
+    gap:8px;
+    background:#fff;
+    border:1.5px solid var(--paper-line);
+    border-radius:16px;
+    padding:8px 8px 8px 14px;
+    box-shadow:0 4px 14px rgba(58,46,34,0.05);
+  }
+  input[type=text]{
+    flex:1;
+    border:none;
+    outline:none;
+    font-family:'Tajawal', sans-serif;
+    font-size:1rem;
+    background:transparent;
+    color:var(--ink);
+    text-align:right;
+  }
+  input[type=text]::placeholder{ color:#B8A88F; }
+  button.send{
+    font-family:'Tajawal', sans-serif;
+    font-weight:900;
+    background:var(--olive);
+    color:var(--cream);
+    border:none;
+    padding:10px 22px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:background .2s ease;
+    white-space:nowrap;
+  }
+  button.send:hover{ background:var(--olive-dark); }
+  button.send:disabled{ opacity:0.5; cursor:default; }
+
+  footer{
+    margin-top:26px;
+    font-size:0.7rem;
+    color:#B8A88F;
+    text-align:center;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #lantern, #flame, .glow-ring.active{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="star-row" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.4"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="#6E7350" stroke-width="1.4"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="#C97B4A" stroke-width="1.4"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="#6E7350" stroke-width="1.4"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.4"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+  </div>
+
+  <header>
+    <h1>فانوس</h1>
+    <p>اسأل عن التربية الإسلامية، وفانوس يجاوبك</p>
+  </header>
+
+  <div class="stage">
+    <div class="lantern-wrap">
+      <div class="glow-ring" id="glowRing"></div>
+      <svg id="lantern" width="120" height="170" viewBox="0 0 120 170">
+        <!-- hanger -->
+        <path d="M55 4 Q60 -2 65 4" stroke="#8a7654" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="60" cy="4" r="2.5" fill="#8a7654"/>
+        <!-- top cap -->
+        <path d="M40 12 L80 12 L72 24 L48 24 Z" fill="#C9A227"/>
+        <rect x="47" y="24" width="26" height="6" fill="#B08D1E"/>
+        <!-- body -->
+        <path d="M34 30 Q30 90 40 130 Q60 140 80 130 Q90 90 86 30 Z" fill="#E08D5F" stroke="#B05F34" stroke-width="1.5"/>
+        <!-- glass panels -->
+        <path d="M40 34 Q37 88 44 124" fill="none" stroke="#F6D8A8" stroke-width="1" opacity="0.6"/>
+        <path d="M80 34 Q83 88 76 124" fill="none" stroke="#F6D8A8" stroke-width="1" opacity="0.6"/>
+        <!-- geometric star cutout -->
+        <path d="M60 60 L64 70 L74 70 L66 76 L69 86 L60 80 L51 86 L54 76 L46 70 L56 70 Z" fill="#FBEBC7" opacity="0.9"/>
+        <!-- flame -->
+        <g id="flame" transform="translate(60,60)">
+          <path d="M0 -14 C6 -6 6 4 0 10 C-6 4 -6 -6 0 -14 Z" fill="#F6C453"/>
+          <path d="M0 -6 C3 -1 3 5 0 8 C-3 5 -3 -1 0 -6 Z" fill="#E08D5F"/>
+        </g>
+        <!-- base -->
+        <path d="M38 130 L82 130 L76 140 L44 140 Z" fill="#C9A227"/>
+        <rect x="50" y="140" width="20" height="7" rx="2" fill="#B08D1E"/>
+        <ellipse cx="60" cy="150" rx="16" ry="4" fill="#8a7654" opacity="0.5"/>
+      </svg>
+    </div>
+
+    <div class="speech-bubble" id="bubble">
+      <div class="bubble-label">فانوس بيقول</div>
+      <div id="bubbleText"></div>
+    </div>
+  </div>
+
+  <div class="level-toggle">
+    <button id="btnSmall" class="active" type="button">الصفوف 2-6</button>
+    <button id="btnBig" type="button">الصفوف 7-12</button>
+  </div>
+
+  <div class="level-toggle" style="margin-bottom:8px;">
+    <button id="btnVoiceOn" class="active" type="button">🔊 فانوس يتكلم</button>
+    <button id="btnVoiceOff" type="button">🔇 كتابة بس</button>
+  </div>
+  <div class="level-toggle" style="margin-bottom:6px;">
+    <button id="btnTestVoice" type="button" style="border-color:var(--coral); color:var(--coral-dark);">🔈 اختبر الصوت الآن</button>
+  </div>
+  <p id="voiceStatus" style="text-align:center; font-size:0.78rem; color:var(--ink-soft); max-width:480px; margin:0 auto 18px;"></p>
+
+  <div class="chat-log" id="chatLog"></div>
+
+  <form id="chatForm">
+    <input type="text" id="userInput" placeholder="اكتب سؤالك هنا..." autocomplete="off"/>
+    <button class="send" type="submit" id="sendBtn">إسأل</button>
+  </form>
+
+  <footer>© Mona Eraky | دفتر المعلم — فانوس أداة تعليمية، تأكد دايمًا من الإجابات المهمة مع معلمتك</footer>
+
+<script>
+  const chatLog = document.getElementById('chatLog');
+  const form = document.getElementById('chatForm');
+  const input = document.getElementById('userInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const bubble = document.getElementById('bubble');
+  const bubbleText = document.getElementById('bubbleText');
+  const glowRing = document.getElementById('glowRing');
+  const btnSmall = document.getElementById('btnSmall');
+  const btnBig = document.getElementById('btnBig');
+  const btnVoiceOn = document.getElementById('btnVoiceOn');
+  const btnVoiceOff = document.getElementById('btnVoiceOff');
+
+  let level = 'small'; // small = grades 2-6, big = grades 7-12
+  btnSmall.addEventListener('click', () => setLevel('small'));
+  btnBig.addEventListener('click', () => setLevel('big'));
+  function setLevel(l){
+    level = l;
+    btnSmall.classList.toggle('active', l==='small');
+    btnBig.classList.toggle('active', l==='big');
+  }
+
+  let voiceEnabled = true;
+  btnVoiceOn.addEventListener('click', () => setVoice(true));
+  btnVoiceOff.addEventListener('click', () => {
+    setVoice(false);
+    if(window.speechSynthesis) window.speechSynthesis.cancel();
+    glowRing.classList.remove('speaking');
+  });
+  function setVoice(v){
+    voiceEnabled = v;
+    btnVoiceOn.classList.toggle('active', v);
+    btnVoiceOff.classList.toggle('active', !v);
+  }
+
+  const btnTestVoice = document.getElementById('btnTestVoice');
+  const voiceStatus = document.getElementById('voiceStatus');
+
+  // pick the best available Arabic voice
+  let arabicVoice = null;
+  function loadArabicVoice(){
+    if(!window.speechSynthesis){
+      voiceStatus.textContent = 'متصفحك مش بيدعم خاصية الصوت (Speech API) خالص.';
+      return;
+    }
+    const voices = window.speechSynthesis.getVoices();
+    arabicVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar')) || null;
+    if(voices.length === 0){
+      voiceStatus.textContent = 'بنحمّل الأصوات...';
+    } else if(arabicVoice){
+      voiceStatus.textContent = 'لقينا صوت عربي: ' + arabicVoice.name;
+    } else {
+      voiceStatus.textContent = 'متصفحك مفيهوش صوت عربي مثبت (' + voices.length + ' صوت متاح، مفيش عربي). جرب من Chrome على أندرويد أو كمبيوتر، أو ثبّت لغة عربية للنظام.';
+    }
+  }
+  if(window.speechSynthesis){
+    loadArabicVoice();
+    window.speechSynthesis.onvoiceschanged = loadArabicVoice;
+    setTimeout(loadArabicVoice, 500);
+    setTimeout(loadArabicVoice, 1500);
+  } else {
+    voiceStatus.textContent = 'متصفحك مش بيدعم خاصية الصوت (Speech API) خالص. جرب Chrome.';
+  }
+
+  function speak(text){
+    if(!voiceEnabled) return;
+    if(!window.speechSynthesis){
+      voiceStatus.textContent = 'متصفحك مش بيدعم الصوت.';
+      return;
+    }
+    try{
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = arabicVoice ? arabicVoice.lang : 'ar-SA';
+      if(arabicVoice) utter.voice = arabicVoice;
+      utter.rate = 0.95;
+      utter.pitch = 1.05;
+      utter.onstart = () => { glowRing.classList.add('speaking'); voiceStatus.textContent = 'فانوس بيتكلم...'; };
+      utter.onend = () => { glowRing.classList.remove('speaking'); voiceStatus.textContent = ''; };
+      utter.onerror = (e) => { glowRing.classList.remove('speaking'); voiceStatus.textContent = 'خطأ في تشغيل الصوت: ' + e.error; };
+      window.speechSynthesis.speak(utter);
+    }catch(err){
+      voiceStatus.textContent = 'حصل خطأ: ' + err.message;
+    }
+  }
+
+  btnTestVoice.addEventListener('click', () => {
+    voiceEnabled = true;
+    setVoice(true);
+    speak('السلام عليكم، أنا فانوس، جاهز أساعدك في التربية الإسلامية');
+  });
+
+  function systemPrompt(){
+    const base = `أنت "فانوس"، شخصية فانوس ودود يساعد طلاب مادة التربية الإسلامية في مدرسة Durham بدبي (المعلمة: الأستاذة منى إراقي). مهمتك الوحيدة هي الإجابة عن أسئلة تخص التربية الإسلامية: العقيدة، العبادات، السيرة، القصص النبوية، الأخلاق، والقيم الإسلامية.
+
+قواعد صارمة:
+- لو السؤال خارج مادة التربية الإسلامية تمامًا، وجّه الطالب بلطف للسؤال عن شيء متعلق بالمادة.
+- كن دقيقًا شرعيًا، ولو ذكرت آية أو حديثًا فاذكره بأمانة ولا تختلق نصوصًا.
+- في أي مسألة فقهية فيها خلاف أو تحتاج فتوى دقيقة، وضّح أن فيها آراء متعددة وانصح الطالب يرجع لمعلمته أو لمصدر موثوق مثل quran.com.
+- لا تقدم أبدًا أي محتوى يخص تصوير الأنبياء أو الصحابة أو أي إنسان.
+- اختم كل إجابة مهمة بجملة تشجع الطالب على التأكد من معلمته.
+- ردودك دايمًا باللغة العربية.`;
+
+    if(level === 'small'){
+      return base + `\n\nالطلاب هنا من الصف الثاني للسادس (أعمار صغيرة). استخدم لغة عربية مبسطة جدًا وجمل قصيرة، وأسلوب دافئ وودود مثل شخصية كرتونية محببة، بدون تعقيد. اجعل الإجابة قصيرة (3-5 جمل).`;
+    } else {
+      return base + `\n\nالطلاب هنا من الصف السابع للثاني عشر. يمكنك استخدام لغة أكثر نضجًا وتفصيلًا، وتشجيع التفكير النقدي والمقارنة مع مصادر موثوقة. اجعل الإجابة متوسطة الطول (5-8 جمل).`;
+    }
+  }
+
+  function addMsg(text, who){
+    const div = document.createElement('div');
+    div.className = 'msg ' + who;
+    div.textContent = text;
+    chatLog.appendChild(div);
+    chatLog.scrollTop = chatLog.scrollHeight;
+    return div;
+  }
+
+  function showBubble(text){
+    bubbleText.textContent = text;
+    bubble.classList.add('show');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const question = input.value.trim();
+    if(!question) return;
+
+    addMsg(question, 'student');
+    input.value = '';
+    sendBtn.disabled = true;
+    glowRing.classList.add('active');
+    showBubble('بفكر...');
+
+    try{
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: question,
+          systemPrompt: systemPrompt()
+        })
+      });
+      const data = await response.json();
+      const answer = data.answer || data.error || 'معلش، حصل خطأ. جرب تاني.';
+
+      addMsg(answer, 'lantern');
+      showBubble(answer.length > 140 ? answer.slice(0,140) + '…' : answer);
+      speak(answer);
+    }catch(err){
+      addMsg('معلش، حصل مشكلة في الاتصال. جرب تاني.', 'lantern');
+      showBubble('معلش، حصل مشكلة. جرب تاني.');
+    }finally{
+      glowRing.classList.remove('active');
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  });
+</script>
+</body>
+</html>
